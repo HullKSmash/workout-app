@@ -6,7 +6,7 @@
 //   node scripts/import-workout.mjs \
 //     --csv "/path/RiderBuild1_Green.csv" \
 //     --name "Rider Build 1" --slug rider-build-1 \
-//     --audience equestrian [--difficulty harder]
+//     --audience equestrian [--difficulty harder] [--description "…"]
 import { readFileSync, writeFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
 import { parseWorkoutCsv } from "../workouts/parse-csv.js";
@@ -26,6 +26,7 @@ const name = arg("--name");
 const slug = arg("--slug");
 const audienceArg = arg("--audience");
 let difficulty = arg("--difficulty");
+const description = arg("--description");
 
 if (!csv || !name || !slug || !audienceArg) {
   console.error('Missing args. Need --csv --name --slug --audience [--difficulty]\n' +
@@ -40,7 +41,7 @@ if (!difficulty) {
 }
 
 const parsed = parseWorkoutCsv(readFileSync(csv, "utf8"), name);
-const workout = { name: parsed.name, audiences, difficulty, phases: parsed.phases };
+const workout = { name: parsed.name, audiences, difficulty, ...(description != null && { description }), phases: parsed.phases };
 
 const db = openDb();
 const model = readModel(db);
