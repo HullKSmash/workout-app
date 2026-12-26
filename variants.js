@@ -35,6 +35,16 @@ export const VARIANTS = {
     library: true,
     schedule: true, // also offers the secondary 12-week program schedule
   },
+  functional: {
+    brandName: "Full Body Functional",
+    tagline: "Strength for the way you really move",
+    audiences: ["functional"],
+    accent: "#B4572E",
+    accentLight: "#FBEFE8",
+    library: true,
+    unlisted: true, // draft program: hidden from the portal until ready; reachable via ?variant=functional or the code below
+    unlockCodes: ["functional"],
+  },
 };
 
 const HOSTNAME_PREFIXES = {

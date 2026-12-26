@@ -24,5 +24,10 @@ import runnerSingleLegSandwiches2 from "./runner-single-leg-sandwiches-2.js";
 import runnerUnilateralMiniCircuits3c3r from "./runner-unilateral-mini-circuits-3c3r.js";
 import runnerUnilateralMiniCircuits4c2r from "./runner-unilateral-mini-circuits-4c2r.js";
 import runnerMiniCircuits1 from "./runner-mini-circuits-1.js";
+import functionalTriSets1 from "./functional-tri-sets-1.js";
+import functionalRotationAndReach from "./functional-rotation-and-reach.js";
+import functionalMiniCircuits1 from "./functional-mini-circuits-1.js";
+import functionalStrengthAndStability from "./functional-strength-and-stability.js";
+import functionalComplexes1 from "./functional-complexes-1.js";
 
-export const WORKOUTS = [legDay, paulUpperBody, riderSymmetryAndBalance1, riderSymmetryAndBalance2, riderBuild1, riderBuild2, riderAlternatingSupersets, riderSingleLegSandwiches1, riderSingleLegSandwiches2, riderMiniCircuits1, riderMiniCircuits2, runnerSingleLegSandwiches1, runnerSingleLegSandwiches2, runnerUnilateralMiniCircuits3c3r, runnerUnilateralMiniCircuits4c2r, runnerMiniCircuits1];
+export const WORKOUTS = [legDay, paulUpperBody, riderSymmetryAndBalance1, riderSymmetryAndBalance2, riderBuild1, riderBuild2, riderAlternatingSupersets, riderSingleLegSandwiches1, riderSingleLegSandwiches2, riderMiniCircuits1, riderMiniCircuits2, runnerSingleLegSandwiches1, runnerSingleLegSandwiches2, runnerUnilateralMiniCircuits3c3r, runnerUnilateralMiniCircuits4c2r, runnerMiniCircuits1, functionalTriSets1, functionalRotationAndReach, functionalMiniCircuits1, functionalStrengthAndStability, functionalComplexes1];
