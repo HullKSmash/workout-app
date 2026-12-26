@@ -3,7 +3,7 @@
 export const VARIANTS = {
   default: {
     brandName: "SetGo",
-    tagline: "Pick your program",
+    tagline: "Pick your category",
     audiences: null, // null = show variant links instead of workouts
     accent: "#E85D3A",
     accentLight: "#FFF0EC",
@@ -91,4 +91,13 @@ export function variantHref(key) {
   if (!canUseSubdomain) return `?variant=${key}`;
   const parent = host.split(".").slice(-2).join(".");
   return `${window.location.protocol}//${sub}.${parent}/`;
+}
+
+// Build the link back to the portal that lists every variant. A bare "/" isn't
+// enough on a variant subdomain: run.setgostrength.com/ is itself the runner
+// library, so drop the subdomain. Elsewhere "/" just clears ?variant=.
+export function portalHref() {
+  const { protocol, host } = window.location;
+  const prefix = Object.keys(HOSTNAME_PREFIXES).find((p) => host.startsWith(p));
+  return prefix ? `${protocol}//${host.slice(prefix.length)}/` : "/";
 }
