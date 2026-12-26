@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { WORKOUTS } from "./workouts";
-import { VARIANTS, resolveVariant, variantHref } from "./variants";
+import { VARIANTS, resolveVariant, variantHref, portalHref } from "./variants";
 import { RIDER_STRENGTH_SCHEDULE } from "./workouts/rider-strength-schedule.js";
 import { slotId, loadProgress, saveProgress, clearProgress } from "./workouts/progress.js";
 import {
@@ -11,7 +11,7 @@ import {
 } from "./workouts/checklist-progress.js";
 import { buildChecklist } from "./workouts/build-checklist.js";
 import { resolveExercise, formatExerciseTitle } from "./workouts/exercises.js";
-import { getThisWeekCount, saveThisWeekCount } from "./workouts/weekly-progress.js";
+import { loadWeeklyCount, saveWeeklyCount } from "./workouts/weekly-progress.js";
 import { useWakeLock } from "./hooks/useWakeLock";
 import { GUIDANCE } from "./guidance";
 import GuidanceScreen from "./GuidanceScreen";
@@ -44,9 +44,6 @@ const isDefaultVariant = variant.audiences === null;
 // (equestrian only) additionally expose the secondary 12-week program.
 const hasLibrary = variant.library ?? false;
 const hasSchedule = variant.schedule ?? false;
-// Per-variant localStorage key so counts don't collide across variants when
-// switching via ?variant= locally. Equestrian keeps its existing key.
-const weeklyStorageKey = `${variantKey}.weeklyCount`;
 const visibleWorkouts = isDefaultVariant
   ? []
   : WORKOUTS.filter((w) =>
@@ -165,7 +162,7 @@ export default function WorkoutApp() {
   const ALL_DIFFICULTIES = ["easier", "moderate", "harder"];
   const [activeFilters, setActiveFilters] = useState(new Set(ALL_DIFFICULTIES));
   const [weeklyCount, setWeeklyCount] = useState(() =>
-    hasLibrary ? getThisWeekCount(weeklyStorageKey) : 0
+    hasLibrary ? loadWeeklyCount() : 0
   );
   const [completed, setCompleted] = useState(loadProgress);
   const [expandedWeek, setExpandedWeek] = useState(() =>
@@ -236,6 +233,21 @@ export default function WorkoutApp() {
     setGuidanceReturn(hasLibrary ? "library" : "select");
     setScreen("guidance");
   }, [termsAccepted]);
+
+  // The weekly count is shared across variants, so it can change while this page
+  // is in a background tab or the back/forward cache. Re-read it on return.
+  useEffect(() => {
+    if (!hasLibrary) return;
+    const refresh = () => {
+      if (document.visibilityState === "visible") setWeeklyCount(loadWeeklyCount());
+    };
+    document.addEventListener("visibilitychange", refresh);
+    window.addEventListener("pageshow", refresh);
+    return () => {
+      document.removeEventListener("visibilitychange", refresh);
+      window.removeEventListener("pageshow", refresh);
+    };
+  }, []);
 
   // Countdown timer for rest
   useEffect(() => {
@@ -362,7 +374,7 @@ export default function WorkoutApp() {
     if (hasLibrary) {
       const next = weeklyCount + 1;
       setWeeklyCount(next);
-      saveThisWeekCount(weeklyStorageKey, next);
+      saveWeeklyCount(next);
     }
     recordCompletion(accessCode, selectedWorkout?.name);
     // Clear any persisted checklist for this workout (no-op for step-through).
@@ -477,7 +489,7 @@ export default function WorkoutApp() {
                         onClick={() => {
                           const next = filled ? weeklyCount - 1 : weeklyCount + 1;
                           setWeeklyCount(next);
-                          saveThisWeekCount(weeklyStorageKey, next);
+                          saveWeeklyCount(next);
                         }}
                       >
                         {filled ? "✓" : ""}
@@ -578,9 +590,9 @@ export default function WorkoutApp() {
             {/* Footer link back to the portal to switch variants */}
             <button
               style={styles.viewAllLink}
-              onClick={() => (window.location.href = "/")}
+              onClick={() => (window.location.href = portalHref())}
             >
-              Choose a different program
+              Choose a different category
             </button>
           </div>
         </div>
@@ -712,8 +724,8 @@ export default function WorkoutApp() {
             <button style={styles.viewAllLink} onClick={() => setScreen("select")}>
               View all workouts
             </button>
-            <button style={{ ...styles.viewAllLink, marginTop: 0 }} onClick={() => window.location.href = '/'}>
-              Choose a different program
+            <button style={{ ...styles.viewAllLink, marginTop: 0 }} onClick={() => (window.location.href = portalHref())}>
+              Choose a different category
             </button>
             {doneTotal > 0 && (
               <button
