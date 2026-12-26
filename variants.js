@@ -42,8 +42,6 @@ export const VARIANTS = {
     accent: "#B4572E",
     accentLight: "#FBEFE8",
     library: true,
-    unlisted: true, // draft program: hidden from the portal until ready; reachable via ?variant=functional or the code below
-    unlockCodes: ["functional"],
   },
 };
 
@@ -51,6 +49,7 @@ const HOSTNAME_PREFIXES = {
   "run.": "run",
   "paul.": "paul",
   "equestrian.": "equestrian",
+  "functional.": "functional",
 };
 
 // Reverse of HOSTNAME_PREFIXES: variant key -> subdomain label (no trailing dot).
@@ -74,7 +73,7 @@ export function resolveVariant() {
 }
 
 // Build the link a portal card should use to enter a variant. On the production
-// site each variant lives on its own subdomain (run./equestrian./paul.), so we link to
+// site each variant lives on its own subdomain (run./equestrian./paul./functional.), so we link to
 // the absolute subdomain URL. On hosts without those subdomains — localhost, bare
 // IPs, and Vercel preview builds (*.vercel.app) — we fall back to the ?variant=
 // query string that resolveVariant() also understands.
